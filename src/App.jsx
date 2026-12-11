@@ -1,10 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { translations } from './translations'
 
-const navigation = [
-  { label: 'About', href: '#about' },
-  { label: 'Expertise', href: '#expertise' },
-  { label: 'Journey', href: '#journey' },
-]
+const navigation = ['#about', '#expertise', '#journey']
 
 function ArrowIcon({ diagonal = false }) {
   return (
@@ -19,40 +16,50 @@ function ArrowIcon({ diagonal = false }) {
   )
 }
 
-function Header() {
+function Header({ content, language, onChangeLanguage, theme, onToggleTheme }) {
   const [menuOpen, setMenuOpen] = useState(false)
 
   const closeMenu = () => setMenuOpen(false)
 
   return (
     <header className="site-header">
-      <a className="wordmark" href="#top" aria-label="Antoine Rolland, home" onClick={closeMenu}>
+      <a className="wordmark" href="#top" aria-label={content.home} onClick={closeMenu}>
         <span className="wordmark__mark">ar<span>.</span></span>
         <span className="wordmark__name">Antoine Rolland</span>
       </a>
 
-      <button
-        className="menu-toggle"
-        type="button"
-        aria-expanded={menuOpen}
-        aria-controls="primary-navigation"
-        onClick={() => setMenuOpen((open) => !open)}
-      >
-        <span>{menuOpen ? 'Close' : 'Menu'}</span>
-        <span className={`menu-toggle__icon${menuOpen ? ' is-open' : ''}`} aria-hidden="true">
-          <span />
-          <span />
-        </span>
-      </button>
+      <div className="header-controls">
+        <button
+          className="theme-toggle"
+          type="button"
+          onClick={onToggleTheme}
+          aria-label={theme === 'dark' ? content.lightMode : content.darkMode}
+        >
+          <span aria-hidden="true">{theme === 'dark' ? '☀' : '☾'}</span>
+        </button>
+        <button
+          className="menu-toggle"
+          type="button"
+          aria-expanded={menuOpen}
+          aria-controls="primary-navigation"
+          onClick={() => setMenuOpen((open) => !open)}
+        >
+          <span>{menuOpen ? content.close : content.menu}</span>
+          <span className={`menu-toggle__icon${menuOpen ? ' is-open' : ''}`} aria-hidden="true">
+            <span />
+            <span />
+          </span>
+        </button>
+      </div>
 
       <nav
         className={`primary-navigation${menuOpen ? ' is-open' : ''}`}
         id="primary-navigation"
-        aria-label="Main navigation"
+        aria-label={content.navigation}
       >
-        {navigation.map((item) => (
-          <a key={item.href} href={item.href} onClick={closeMenu}>
-            {item.label}
+        {navigation.map((href, index) => (
+          <a key={href} href={href} onClick={closeMenu}>
+            {content.nav[index]}
           </a>
         ))}
         <a
@@ -62,16 +69,26 @@ function Header() {
           rel="noreferrer"
           onClick={closeMenu}
         >
-          Get in touch <ArrowIcon diagonal />
+          {content.contactLink} <ArrowIcon diagonal />
         </a>
+        <select
+          className="language-select"
+          aria-label={content.language}
+          value={language}
+          onChange={(event) => onChangeLanguage(event.target.value)}
+        >
+          <option value="en" lang="en" aria-label="English">EN</option>
+          <option value="fr" lang="fr" aria-label="Français">FR</option>
+          <option value="es" lang="es" aria-label="Español">ES</option>
+        </select>
       </nav>
     </header>
   )
 }
 
-function CodeCard() {
+function CodeCard({ content }) {
   return (
-    <div className="code-card" aria-label="Decorative GraphQL code illustration">
+    <div className="code-card" aria-label={content.label}>
       <div className="code-card__topbar">
         <div className="window-dots" aria-hidden="true">
           <span />
@@ -79,7 +96,7 @@ function CodeCard() {
           <span />
         </div>
         <span className="code-card__filename">profile.graphql</span>
-        <span className="code-card__status"><i /> ready</span>
+        <span className="code-card__status"><i /> {content.ready}</span>
       </div>
       <div className="code-card__body">
         <div className="code-line"><span className="line-number">01</span><span className="syntax-purple">query</span> <span className="syntax-yellow">GetGoodIdeas</span> {'{'}</div>
@@ -91,7 +108,7 @@ function CodeCard() {
         <div className="code-line"><span className="line-number">07</span>{'}'}</div>
       </div>
       <div className="code-card__result">
-        <div className="result-heading"><span className="result-check">✓</span> QUERY RESOLVED <span className="result-time">42ms</span></div>
+        <div className="result-heading"><span className="result-check">✓</span> {content.resolved} <span className="result-time">42ms</span></div>
         <div className="result-content">
           <span className="result-brace">{'{'}</span>
           <span><span className="syntax-blue">developer</span>: <span className="syntax-green">"Antoine Rolland"</span></span>
@@ -100,124 +117,93 @@ function CodeCard() {
       </div>
       <div className="code-card__badge">
         <span className="badge-orbit" aria-hidden="true"><span /></span>
-        <span>Building for the web<br /><strong>one detail at a time</strong></span>
+        <span>{content.badge}<br /><strong>{content.badgeEmphasis}</strong></span>
       </div>
     </div>
   )
 }
 
-function Hero() {
+function Hero({ content, code }) {
   return (
     <section className="hero section-wrap" id="top">
       <div className="hero__copy">
-        <div className="eyebrow"><span className="eyebrow__dot" /> REACT DEVELOPER <span className="eyebrow__divider">/</span> GRAPHQL ENTHUSIAST</div>
-        <h1>I build for the web, <span>with care.</span></h1>
-        <p className="hero__intro">
-          I’m Antoine, a React developer since 2021. Since 2024, GraphQL has been part of my everyday toolkit.
-          I enjoy making thoughtful interfaces and the systems behind them.
-        </p>
+        <div className="eyebrow"><span className="eyebrow__dot" /> {content.role} <span className="eyebrow__divider">/</span> {content.interest}</div>
+        <h1>{content.heading} <span>{content.emphasis}</span></h1>
+        <p className="hero__intro">{content.intro}</p>
         <div className="hero__actions">
           <a className="button button--dark" href="#expertise">
-            A little more about me <ArrowIcon />
+            {content.more} <ArrowIcon />
           </a>
-          <a className="text-link" href="#contact">Let’s connect <ArrowIcon diagonal /></a>
+          <a className="text-link" href="#contact">{content.connect} <ArrowIcon diagonal /></a>
         </div>
         <div className="hero__note">
           <span className="hero__note-line" />
-          <span>Good software is equal parts logic and empathy.</span>
+          <span>{content.note}</span>
         </div>
       </div>
       <div className="hero__visual">
         <div className="visual-orbit visual-orbit--one" aria-hidden="true" />
         <div className="visual-orbit visual-orbit--two" aria-hidden="true" />
-        <CodeCard />
-        <div className="visual-caption"><span>01 — A curious mind</span><span>FRONTEND / 2021—NOW</span></div>
+        <CodeCard content={code} />
+        <div className="visual-caption"><span>{content.caption}</span><span>{content.captionPeriod}</span></div>
       </div>
       <div className="hero__scroll" aria-hidden="true">
         <span className="hero__scroll-line" />
-        SCROLL TO EXPLORE
+        {content.scroll}
       </div>
     </section>
   )
 }
 
-function IntroStrip() {
+function IntroStrip({ content }) {
   return (
-    <section className="intro-strip" aria-label="At a glance">
+    <section className="intro-strip" aria-label={content.label}>
       <div className="section-wrap intro-strip__inner">
-        <div className="intro-strip__label"><span className="mini-star">✳</span> A FEW THINGS ABOUT MY WORK</div>
-        <div className="intro-fact"><span className="intro-fact__number">’21</span><span>Building with<br /><strong>React since 2021</strong></span></div>
-        <div className="intro-fact"><span className="intro-fact__number">’24</span><span>GraphQL in my<br /><strong>daily workflow</strong></span></div>
-        <div className="intro-fact intro-fact--last"><span className="intro-fact__number">∞</span><span>Always learning,<br /><strong>always iterating</strong></span></div>
+        <div className="intro-strip__label"><span className="mini-star">✳</span> {content.heading}</div>
+        {content.facts.map(([first, second], index) => (
+          <div className={`intro-fact${index === 2 ? ' intro-fact--last' : ''}`} key={index}>
+            <span className="intro-fact__number">{['’21', '’24', '∞'][index]}</span>
+            <span>{first}<br /><strong>{second}</strong></span>
+          </div>
+        ))}
       </div>
     </section>
   )
 }
 
-function About() {
+function About({ content }) {
   return (
     <section className="about section-wrap section-pad" id="about">
-      <div className="section-kicker"><span>01</span> A BIT ABOUT ME</div>
+      <div className="section-kicker"><span>01</span> {content.kicker}</div>
       <div className="about__content">
-        <h2>Curiosity is my<br />favorite <span>framework.</span></h2>
+        <h2>{content.heading} <span>{content.emphasis}</span></h2>
         <div className="about__text">
-          <p>
-            I’m drawn to the point where a useful idea becomes something people can actually use.
-            My work sits at the intersection of frontend engineering, clean data, and considered design.
-          </p>
-          <p>
-            From shaping a component to following a GraphQL query through an app, I like understanding
-            how the pieces fit together — and making each one a little better.
-          </p>
+          {content.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
           <a className="text-link text-link--underlined" href="https://github.com/a-rolland" target="_blank" rel="noreferrer">
-            Find me on GitHub <ArrowIcon diagonal />
+            {content.link} <ArrowIcon diagonal />
           </a>
         </div>
       </div>
       <div className="about__stamp" aria-hidden="true">
-        <span>THOUGHTFUL BY DESIGN</span><span className="stamp-star">✳</span><span>BUILT WITH INTENTION</span>
+        <span>{content.stamp[0]}</span><span className="stamp-star">✳</span><span>{content.stamp[1]}</span>
       </div>
     </section>
   )
 }
 
-const expertise = [
-  {
-    number: '01',
-    title: 'React development',
-    copy: 'Building clear, component-driven interfaces with a focus on the details people feel, even when they can’t see them.',
-    tag: 'SINCE 2021',
-    className: 'expertise-card--react',
-  },
-  {
-    number: '02',
-    title: 'GraphQL, every day',
-    copy: 'Working with GraphQL as part of my daily development workflow since 2024 — connecting the data layer to the experience.',
-    tag: 'DAILY PRACTICE',
-    className: 'expertise-card--graphql',
-  },
-  {
-    number: '03',
-    title: 'Careful craft',
-    copy: 'Thoughtful interactions, readable code, and interfaces that stay useful as a product grows.',
-    tag: 'ALWAYS IN PROGRESS',
-    className: 'expertise-card--craft',
-  },
-]
-
-function Expertise() {
+function Expertise({ content }) {
   return (
     <section className="expertise section-pad" id="expertise">
       <div className="section-wrap">
-        <div className="section-kicker"><span>02</span> WHAT I BRING</div>
+        <div className="section-kicker"><span>02</span> {content.kicker}</div>
         <div className="expertise__heading">
-          <h2>The tools change.<br /><span>The care stays.</span></h2>
-          <p>A few things I bring to the work, and keep getting better at.</p>
+          <h2>{content.heading}<br /><span>{content.emphasis}</span></h2>
+          <p>{content.intro}</p>
         </div>
         <div className="expertise__grid">
-          {expertise.map((item) => (
-            <article className={`expertise-card ${item.className}`} key={item.number}>
-              <div className="expertise-card__top"><span>{item.number} / 03</span><span className="expertise-card__symbol" aria-hidden="true">{item.number === '01' ? '⌘' : item.number === '02' ? '◇' : '✳'}</span></div>
+          {content.cards.map((item, index) => (
+            <article className={`expertise-card expertise-card--${['react', 'graphql', 'craft'][index]}`} key={index}>
+              <div className="expertise-card__top"><span>0{index + 1} / 03</span><span className="expertise-card__symbol" aria-hidden="true">{['⌘', '◇', '✳'][index]}</span></div>
               <div>
                 <h3>{item.title}</h3>
                 <p>{item.copy}</p>
@@ -231,84 +217,183 @@ function Expertise() {
   )
 }
 
-function Journey() {
+function Journey({ content }) {
   return (
     <section className="journey section-wrap section-pad" id="journey">
-      <div className="section-kicker"><span>03</span> THE JOURNEY SO FAR</div>
+      <div className="section-kicker"><span>03</span> {content.kicker}</div>
       <div className="journey__layout">
-        <h2>Learning by<br /><span>building.</span></h2>
+        <h2>{content.heading}<br /><span>{content.emphasis}</span></h2>
         <div className="journey__timeline">
-          <article className="timeline-item">
-            <span className="timeline-item__year">2021</span>
-            <span className="timeline-item__dot" aria-hidden="true" />
-            <div><h3>Started building with React</h3><p>Found my way into frontend development, one component and one new question at a time.</p></div>
-          </article>
-          <article className="timeline-item">
-            <span className="timeline-item__year">2024</span>
-            <span className="timeline-item__dot" aria-hidden="true" />
-            <div><h3>GraphQL became daily practice</h3><p>Started working with GraphQL day to day, deepening my understanding of how data shapes an interface.</p></div>
-          </article>
-          <article className="timeline-item timeline-item--now">
-            <span className="timeline-item__year">NOW</span>
-            <span className="timeline-item__dot" aria-hidden="true" />
-            <div><h3>Still curious. Still shipping.</h3><p>Bringing the pieces together to build web experiences that feel simple and work beautifully.</p></div>
-          </article>
+          {content.items.map((item, index) => (
+            <article className={`timeline-item${index === 2 ? ' timeline-item--now' : ''}`} key={index}>
+              <span className="timeline-item__year">{['2021', '2024', content.now][index]}</span>
+              <span className="timeline-item__dot" aria-hidden="true" />
+              <div><h3>{item.title}</h3><p>{item.copy}</p></div>
+            </article>
+          ))}
         </div>
       </div>
     </section>
   )
 }
 
-function Contact() {
+function Contact({ content }) {
   return (
     <section className="contact">
       <div className="section-wrap contact__inner" id="contact">
-        <div className="section-kicker section-kicker--light"><span>04</span> YOUR TURN</div>
+        <div className="section-kicker section-kicker--light"><span>04</span> {content.kicker}</div>
         <div className="contact__content">
           <div>
-            <p className="contact__eyebrow">HAVE SOMETHING GOOD IN MIND?</p>
-            <h2>Let’s make<br />it <span>happen.</span></h2>
+            <p className="contact__eyebrow">{content.eyebrow}</p>
+            <h2>{content.heading}<br /><span>{content.emphasis}</span></h2>
           </div>
           <div className="contact__aside">
-            <p>Have an idea, a challenge, or just want to talk frontend? I’d love to hear what you’re working on.</p>
+            <p>{content.copy}</p>
             <a className="button button--light" href="https://github.com/a-rolland" target="_blank" rel="noreferrer">
-              Say hello on GitHub <ArrowIcon diagonal />
+              {content.link} <ArrowIcon diagonal />
             </a>
           </div>
         </div>
-        <div className="contact__decoration" aria-hidden="true"><span>AR</span><i>✳</i></div>
       </div>
     </section>
   )
 }
 
-function Footer() {
+function Footer({ content }) {
   return (
     <footer className="site-footer section-wrap">
       <a className="wordmark wordmark--footer" href="#top">
         <span className="wordmark__mark">ar<span>.</span></span>
         <span className="wordmark__name">Antoine Rolland</span>
       </a>
-      <span className="site-footer__note">Made with care, and a little React.</span>
-      <a className="site-footer__top" href="#top">BACK TO TOP <span aria-hidden="true">↑</span></a>
+      <span className="site-footer__note">{content.note}</span>
+      <a className="site-footer__top" href="#top">{content.top} <span aria-hidden="true">↑</span></a>
       <span className="site-footer__copyright">© {new Date().getFullYear()} ANTOINE ROLLAND</span>
     </footer>
   )
 }
 
+function AmbientBackground() {
+  const backgroundRef = useRef(null)
+
+  useEffect(() => {
+    const background = backgroundRef.current
+    const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let frame = null
+
+    const updatePosition = () => {
+      frame = null
+      const scroll = window.scrollY
+      background.style.setProperty('--drift-one', `${Math.sin(scroll / 500) * -80}px`)
+      background.style.setProperty('--drift-two', `${Math.sin(scroll / 650) * 70}px`)
+    }
+
+    const onScroll = () => {
+      if (frame === null) frame = window.requestAnimationFrame(updatePosition)
+    }
+
+    const updateMotion = () => {
+      window.removeEventListener('scroll', onScroll)
+      if (frame !== null) window.cancelAnimationFrame(frame)
+      frame = null
+
+      if (motionPreference.matches) {
+        background.style.removeProperty('--drift-one')
+        background.style.removeProperty('--drift-two')
+      } else {
+        updatePosition()
+        window.addEventListener('scroll', onScroll, { passive: true })
+      }
+    }
+
+    updateMotion()
+    motionPreference.addEventListener('change', updateMotion)
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      motionPreference.removeEventListener('change', updateMotion)
+      if (frame !== null) window.cancelAnimationFrame(frame)
+    }
+  }, [])
+
+  return (
+    <div className="ambient-background" ref={backgroundRef} aria-hidden="true">
+      <div className="ambient-background__glow ambient-background__glow--one" />
+      <div className="ambient-background__glow ambient-background__glow--two" />
+    </div>
+  )
+}
+
 export default function App() {
+  const [language, setLanguage] = useState(() => {
+    try {
+      const savedLanguage = localStorage.getItem('language')
+      return Object.hasOwn(translations, savedLanguage) ? savedLanguage : 'en'
+    } catch (error) {
+      console.warn('Could not read the saved language preference.', error)
+      return 'en'
+    }
+  })
+  const [theme, setTheme] = useState(() => document.documentElement.dataset.theme)
+  const [hasManualTheme, setHasManualTheme] = useState(
+    () => document.documentElement.dataset.themePreference === 'manual',
+  )
+  const content = translations[language]
+
+  useEffect(() => {
+    document.documentElement.lang = language
+    document.title = content.title
+    document.querySelector('meta[name="description"]').content = content.description
+  }, [language, content])
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#1e1e1e' : '#ffffff'
+  }, [theme])
+
+  useEffect(() => {
+    if (hasManualTheme) return
+
+    const preference = window.matchMedia('(prefers-color-scheme: dark)')
+    const updateTheme = (event) => setTheme(event.matches ? 'dark' : 'light')
+    preference.addEventListener('change', updateTheme)
+    updateTheme(preference)
+    return () => preference.removeEventListener('change', updateTheme)
+  }, [hasManualTheme])
+
+  const toggleTheme = () => {
+    const nextTheme = theme === 'dark' ? 'light' : 'dark'
+    setTheme(nextTheme)
+    setHasManualTheme(true)
+    try {
+      localStorage.setItem('theme', nextTheme)
+    } catch (error) {
+      console.warn('Could not save the theme preference.', error)
+    }
+  }
+
+  const changeLanguage = (nextLanguage) => {
+    if (!Object.hasOwn(translations, nextLanguage)) return
+    setLanguage(nextLanguage)
+    try {
+      localStorage.setItem('language', nextLanguage)
+    } catch (error) {
+      console.warn('Could not save the language preference.', error)
+    }
+  }
+
   return (
     <>
-      <Header />
+      <AmbientBackground />
+      <Header content={content} language={language} onChangeLanguage={changeLanguage} theme={theme} onToggleTheme={toggleTheme} />
       <main>
-        <Hero />
-        <IntroStrip />
-        <About />
-        <Expertise />
-        <Journey />
-        <Contact />
+        <Hero content={content.hero} code={content.code} />
+        <IntroStrip content={content.glance} />
+        <About content={content.about} />
+        <Expertise content={content.expertise} />
+        <Journey content={content.journey} />
+        <Contact content={content.contact} />
       </main>
-      <Footer />
+      <Footer content={content.footer} />
     </>
   )
 }
